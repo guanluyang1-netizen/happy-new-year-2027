@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="twilight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="2027 新年快乐 · 丁未羊年互动烟花、好运签、心愿孔明灯、新年节奏合成器与贺卡海报生成器" />
+  <title>2027 新年快乐 · Happy New Year v2027.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFD166'/%3E%3Cstop offset='100%25' stop-color='%23FF5E62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%231C1236'/%3E%3Cpath d='M32 12l5.2 14.8L52 32l-14.8 5.2L32 52l-5.2-14.8L12 32l14.8-5.2z' fill='url(%23g)'/%3E%3C/svg%3E"
+  />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <!-- Full-viewport interactive fireworks, lanterns & constellation canvas -->
+  <canvas id="sky-canvas" class="sky-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow ambient-glow--gold" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--coral" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--sky" aria-hidden="true"></div>
+  <div class="tech-dot-grid" aria-hidden="true"></div>
+
+  <!-- Top glass navigation -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner container">
+      <a class="brand" href="#hero" id="brand-logo" aria-label="2027 新年快乐，点击回到顶部">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <defs>
+              <linearGradient id="brandGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFD166" />
+                <stop offset="0.55" stop-color="#FF9E44" />
+                <stop offset="1" stop-color="#FF5E62" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#brandGrad)" />
+            <path d="M18 7.5L20.8 15.2L28.5 18L20.8 20.8L18 28.5L15.2 20.8L7.5 18L15.2 15.2L18 7.5Z" fill="#FFFDF7" />
+            <circle cx="25.5" cy="10.5" r="1.8" fill="#FFFDF7" opacity="0.9" />
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__title">NEW YEAR 2027</span>
+          <span class="brand__badge font-mono">v2027.0</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#telemetry" class="nav-links__item">实时数据</a>
+        <a href="#playground" class="nav-links__item">好运与心愿</a>
+        <a href="#synth" class="nav-links__item">快乐节拍</a>
+        <a href="#console" class="nav-links__item">祝福终端</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button
+          type="button"
+          class="pill-btn"
+          id="sound-toggle"
+          aria-pressed="false"
+          aria-label="切换音效开关"
+          title="切换烟花与节拍音效"
+        >
+          <svg class="icon icon-sound-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+          <svg class="icon icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span class="pill-btn__label" id="sound-label">音效</span>
+        </button>
+
+        <button
+          type="button"
+          class="pill-btn"
+          id="theme-toggle"
+          aria-pressed="false"
+          aria-label="切换星夜烟花与暖阳派对主题"
+          title="切换主题"
+        >
+          <svg class="icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <span class="pill-btn__label" id="theme-label">暖阳</span>
+        </button>
+
+        <button
+          type="button"
+          class="pill-btn pill-btn--accent"
+          id="open-card-modal"
+          aria-haspopup="dialog"
+        >
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="3" />
+            <path d="M3 8l9 6 9-6" />
+          </svg>
+          <span class="pill-btn__label">贺卡</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <!-- HERO SECTION -->
+    <section id="hero" class="hero container" aria-labelledby="hero-title">
+      <div class="hero__inner">
+        <div class="status-pill" role="status">
+          <span class="status-pill__dot" aria-hidden="true"></span>
+          <span class="font-mono">v2027.0.0 · 正式上线</span>
+          <span class="status-pill__sep" aria-hidden="true">·</span>
+          <span>丁未羊年 · 快乐满载</span>
+        </div>
+
+        <div class="hero__year-wrap" id="hero-year-trigger" title="点击连放彩蛋烟花">
+          <span class="hero__spark hero__spark--left" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+              <path d="M20 2l3.8 14.2L38 20l-14.2 3.8L20 38l-3.8-14.2L2 20l14.2-3.8L20 2z" fill="#FFD166" />
+            </svg>
+          </span>
+          <h1 id="hero-title" class="hero__year" aria-label="2027 新年快乐">
+            <span class="hero__digits" id="hero-digits">2027</span>
+            <span class="hero__greeting">新年快乐，万事兴「羊」</span>
+          </h1>
+          <span class="hero__spark hero__spark--right" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="30" height="30" fill="none">
+              <path d="M18 2l3 13 13 3-13 3-3 13-3-13L2 18l13-3L18 2z" fill="#FF75A0" />
+            </svg>
+          </span>
+        </div>
+
+        <p class="hero__subtitle">
+          把 2026 的小烦恼一键归档，把新年的阳光、好运与笑声全量部署。<br />
+          愿你这一年：代码少 Bug，身体常健康，口袋鼓鼓，眼中有光。
+        </p>
+
+        <div class="hero__cta">
+          <button type="button" class="btn btn--primary" id="btn-launch-finale">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+            </svg>
+            <span>点燃漫天烟花</span>
+          </button>
+          <a href="#playground" class="btn btn--secondary" id="btn-scroll-fortune">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l2.6 5.9L21 9.6l-4.8 4.2 1.4 6.2L12 16.7 6.4 20l1.4-6.2L3 9.6l6.4-.7L12 3z" />
+            </svg>
+            <span>抽一张好运签</span>
+          </a>
+          <button type="button" class="btn btn--ghost" id="btn-confetti-cannon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.8 11.3L2 22l10.7-3.8" />
+              <path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01M22 2l-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" />
+              <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" />
+              <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98-.7.11-1.22.72-1.22 1.43V7" />
+              <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" />
+            </svg>
+            <span>撒一把彩带</span>
+          </button>
+        </div>
+
+        <p class="hero__hint font-mono">
+          <span class="kbd">点击夜空</span> 任意处放烟花
+          <span class="hero__hint-sep">·</span>
+          <span class="kbd">Space</span> 惊喜连发
+          <span class="hero__hint-sep">·</span>
+          <span class="kbd">1–8</span> 弹奏快乐节拍
+        </p>
+
+        <!-- Minimal floating blessing ticker -->
+        <div class="code-toast" aria-hidden="true">
+          <span class="code-toast__prompt font-mono">$</span>
+          <code class="font-mono" id="hero-code-line">celebrate(2027, { joy: Infinity, worries: 0, luck: "SSR" });</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE TELEMETRY STRIP -->
+    <section id="telemetry" class="section container" aria-label="2027 实时运行状态">
+      <div class="telemetry-grid">
+        <article class="glass-card stat-card">
+          <div class="stat-card__head">
+            <span class="stat-card__label">2027 已快乐运行</span>
+            <span class="stat-card__tag font-mono">UPTIME</span>
+          </div>
+          <div class="stat-card__value font-mono" id="stat-uptime">0天 00:00:00</div>
+          <div class="stat-card__sub" id="stat-uptime-sub">自 2027-01-01 00:00:00 起 · 运行丝滑</div>
+        </article>
+
+        <article class="glass-card stat-card">
+          <div class="stat-card__head">
+            <span class="stat-card__label">2027 年度进度条</span>
+            <span class="stat-card__tag font-mono">PROGRESS</span>
+          </div>
+          <div class="stat-card__value font-mono" id="stat-progress">0.00000%</div>
+          <div class="progress-bar" aria-hidden="true">
+            <div class="progress-bar__fill progress-bar__fill--sky" id="stat-progress-bar"></div>
+          </div>
+          <div class="stat-card__sub">每一秒都值得认真开心</div>
+        </article>
+
+        <article class="glass-card stat-card">
+          <div class="stat-card__head">
+            <span class="stat-card__label">距春节 · 丁未羊年</span>
+            <span class="stat-card__tag font-mono">2027-02-06</span>
+          </div>
+          <div class="stat-card__value font-mono" id="stat-lunar">--天 --:--:--</div>
+          <div class="stat-card__sub" id="stat-lunar-sub">农历正月初一 · 喜气「羊」「羊」</div>
+        </article>
+
+        <article class="glass-card stat-card stat-card--energy">
+          <div class="stat-card__head">
+            <span class="stat-card__label">已点燃烟花 &amp; 能量</span>
+            <span class="stat-card__tag font-mono" id="energy-badge">Lv.1</span>
+          </div>
+          <div class="stat-card__value font-mono">
+            <span id="stat-fireworks">0</span>
+            <span class="stat-card__unit">发</span>
+          </div>
+          <div class="progress-bar" aria-hidden="true">
+            <div class="progress-bar__fill progress-bar__fill--gold" id="stat-energy-bar"></div>
+          </div>
+          <div class="stat-card__sub" id="stat-energy-sub">集满 20 发解锁彩虹大狂欢</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PLAYGROUND BENTO: FORTUNE CARD + WISH COMPILER -->
+    <section id="playground" class="section container" aria-label="好运签与心愿孔明灯">
+      <div class="section-head">
+        <span class="section-eyebrow font-mono">// INTERACTIVE PLAYGROUND</span>
+        <h2 class="section-title">把新年好运与心愿，亲手点亮</h2>
+      </div>
+
+      <div class="bento-two">
+        <!-- Fortune Card Generator -->
+        <article class="glass-card widget-card fortune-widget">
+          <div class="widget-card__head">
+            <div>
+              <span class="widget-chip font-mono">fortune.json</span>
+              <h3 class="widget-card__title">2027 好运签扭蛋</h3>
+            </div>
+            <span class="widget-meta font-mono" id="fortune-count">已抽 0 次</span>
+          </div>
+
+          <div class="fortune-stage" id="fortune-stage">
+            <div class="fortune-card" id="fortune-card">
+              <!-- Front face -->
+              <div class="fortune-card__face fortune-card__front">
+                <div class="fortune-crest" aria-hidden="true">
+                  <svg viewBox="0 0 80 80" width="74" height="74" fill="none">
+                    <defs>
+                      <linearGradient id="crestGrad" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#FFD166" />
+                        <stop offset="0.5" stop-color="#FF9E44" />
+                        <stop offset="1" stop-color="#FF5E62" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="40" cy="40" r="34" fill="url(#crestGrad)" opacity="0.2" />
+                    <circle cx="40" cy="40" r="28" stroke="url(#crestGrad)" stroke-width="2" stroke-dasharray="6 5" />
+                    <path d="M40 16l5.4 16.6L62 38l-16.6 5.4L40 60l-5.4-16.6L18 38l16.6-5.4L40 16z" fill="url(#crestGrad)" />
+                    <circle cx="57" cy="22" r="3" fill="#FFFDF7" />
+                  </svg>
+                </div>
+                <p class="fortune-front__label font-mono">RANDOM_BLESSING_2027</p>
+                <p class="fortune-front__title">点击下方按钮<br />编译你的专属新年好运签</p>
+                <p class="fortune-front__hint">内含 18 种不重样的快乐签文</p>
+              </div>
+
+              <!-- Back face -->
+              <div class="fortune-card__face fortune-card__back" id="fortune-back">
+                <div class="fortune-back__top">
+                  <span class="rarity-badge font-mono" id="fortune-rarity">SSR</span>
+                  <span class="fortune-color-pill">
+                    <span class="color-dot" id="fortune-color-dot" aria-hidden="true"></span>
+                    <span id="fortune-color-name">暖阳金</span>
+                  </span>
+                </div>
+                <h4 class="fortune-back__title" id="fortune-title">万事皆顺 · 好运连连</h4>
+                <p class="fortune-back__text" id="fortune-desc">
+                  这一年所有的付出都会收到温柔回响，意想不到的小惊喜正在排队等你签收。
+                </p>
+                <div class="fortune-back__quest">
+                  <span class="font-mono quest-label">今日快乐任务:</span>
+                  <span id="fortune-quest">给自己买一杯喜欢的热饮，大笑三声。</span>
+                </div>
+                <pre class="fortune-code font-mono"><code id="fortune-code">luck.deploy({ year: 2027, mood: "sunny" });</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="widget-card__actions">
+            <button type="button" class="btn btn--primary btn--sm" id="btn-draw-fortune">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span id="btn-draw-label">编译我的好运</span>
+            </button>
+            <button type="button" class="btn btn--ghost btn--sm" id="btn-copy-fortune" disabled>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>复制签文</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Wish Compiler & Sky Lantern Launcher -->
+        <article class="glass-card widget-card wish-widget">
+          <div class="widget-card__head">
+            <div>
+              <span class="widget-chip font-mono">wish-compiler.ts</span>
+              <h3 class="widget-card__title">2027 心愿编译器 · 放飞孔明灯</h3>
+            </div>
+            <span class="widget-meta font-mono" id="wish-count">已放飞 0 盏</span>
+          </div>
+
+          <form class="wish-form" id="wish-form">
+            <label for="wish-input" class="wish-label">写下你的 2027 心愿，我们会把它装进温暖的灯笼送上夜空：</label>
+            <div class="wish-input-row">
+              <input
+                type="text"
+                id="wish-input"
+                class="wish-input"
+                maxlength="28"
+                placeholder="例如：家人平安健康，代码零 Bug"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn--primary btn--sm" id="btn-launch-wish">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 2L11 13" />
+                  <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                </svg>
+                <span>编译并放飞</span>
+              </button>
+            </div>
+
+            <div class="preset-chips" aria-label="快捷心愿">
+              <button type="button" class="chip" data-wish="家人平安健康，每天开开心心">平安健康</button>
+              <button type="button" class="chip" data-wish="2027 代码零 Bug，准点下班">零 Bug 准点走</button>
+              <button type="button" class="chip" data-wish="暴富暴瘦好运连连">暴富好运</button>
+              <button type="button" class="chip" data-wish="去看一次真正震撼的日出与大海">去看大海日出</button>
+              <button type="button" class="chip" data-wish="和喜欢的人多多见面、好好吃饭">见想见的人</button>
+            </div>
+          </form>
+
+          <!-- Mock build log output -->
+          <div class="build-status font-mono" id="wish-build-status" role="status" aria-live="polite">
+            <span class="build-status__dot" aria-hidden="true"></span>
+            <span id="wish-build-text">ready — 输入心愿后点击放飞，灯笼会直接飘过背景夜空</span>
+          </div>
+
+          <div class="wish-wall-wrap">
+            <div class="wish-wall-head">
+              <span class="wish-wall-title">我的 2027 心愿墙</span>
+              <button type="button" class="text-btn" id="btn-clear-wishes" hidden>清空</button>
+            </div>
+            <ul class="wish-wall" id="wish-wall" aria-label="已放飞的心愿列表"></ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MUSICAL CHIME SYNTH PAD -->
+    <section id="synth" class="section container" aria-label="新年节奏合成器">
+      <article class="glass-card synth-card">
+        <div class="synth-card__head">
+          <div>
+            <span class="widget-chip font-mono">synth.2027 · Web Audio API</span>
+            <h2 class="widget-card__title synth-card__title">快乐新年节奏板 · 边敲边放烟花</h2>
+            <p class="synth-card__desc">点击彩色按键或按键盘 <span class="kbd">1</span>–<span class="kbd">8</span>，每敲一下都会弹出清脆音色并绽放专属烟花。</p>
+          </div>
+          <div class="synth-card__controls">
+            <button type="button" class="btn btn--primary btn--sm" id="btn-play-melody">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span id="btn-melody-label">自动演奏快乐旋律</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pad-grid" id="pad-grid" role="group" aria-label="8 键快乐音色打击垫">
+          <button type="button" class="pad pad--gold" data-pad="0">
+            <span class="pad__key font-mono">1</span>
+            <span class="pad__note">Do · 开心</span>
+            <span class="pad__sub font-mono">C5</span>
+          </button>
+          <button type="button" class="pad pad--tangerine" data-pad="1">
+            <span class="pad__key font-mono">2</span>
+            <span class="pad__note">Re · 好运</span>
+            <span class="pad__sub font-mono">D5</span>
+          </button>
+          <button type="button" class="pad pad--coral" data-pad="2">
+            <span class="pad__key font-mono">3</span>
+            <span class="pad__note">Mi · 团圆</span>
+            <span class="pad__sub font-mono">E5</span>
+          </button>
+          <button type="button" class="pad pad--pink" data-pad="3">
+            <span class="pad__key font-mono">4</span>
+            <span class="pad__note">Sol · 发财</span>
+            <span class="pad__sub font-mono">G5</span>
+          </button>
+          <button type="button" class="pad pad--violet" data-pad="4">
+            <span class="pad__key font-mono">5</span>
+            <span class="pad__note">La · 健康</span>
+            <span class="pad__sub font-mono">A5</span>
+          </button>
+          <button type="button" class="pad pad--sky" data-pad="5">
+            <span class="pad__key font-mono">6</span>
+            <span class="pad__note">Do+ · 暴富</span>
+            <span class="pad__sub font-mono">C6</span>
+          </button>
+          <button type="button" class="pad pad--mint" data-pad="6">
+            <span class="pad__key font-mono">7</span>
+            <span class="pad__note">礼花喷射</span>
+            <span class="pad__sub font-mono">CONFETTI</span>
+          </button>
+          <button type="button" class="pad pad--rainbow" data-pad="7">
+            <span class="pad__key font-mono">8</span>
+            <span class="pad__note">大烟花齐放</span>
+            <span class="pad__sub font-mono">FINALE</span>
+          </button>
+        </div>
+
+        <div class="beat-visualizer" id="beat-visualizer" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </article>
+    </section>
+
+    <!-- TERMINAL + RELEASE NOTES -->
+    <section id="console" class="section container" aria-label="祝福终端与 2027 更新日志">
+      <div class="bento-two bento-two--console">
+        <!-- Frosted Friendly Console -->
+        <article class="glass-card terminal-card">
+          <div class="terminal__chrome">
+            <div class="terminal__dots" aria-hidden="true">
+              <span class="dot dot--red"></span>
+              <span class="dot dot--yellow"></span>
+              <span class="dot dot--green"></span>
+            </div>
+            <span class="terminal__title font-mono">joy@new-year-2027: ~</span>
+            <span class="terminal__badge font-mono">interactive</span>
+          </div>
+
+          <div class="terminal__quick" aria-label="快捷终端命令">
+            <button type="button" class="term-pill font-mono" data-cmd="joy">joy</button>
+            <button type="button" class="term-pill font-mono" data-cmd="firework">firework</button>
+            <button type="button" class="term-pill font-mono" data-cmd="party">party</button>
+            <button type="button" class="term-pill font-mono" data-cmd="coffee">coffee</button>
+            <button type="button" class="term-pill font-mono" data-cmd="matrix">matrix</button>
+            <button type="button" class="term-pill font-mono" data-cmd="help">help</button>
+          </div>
+
+          <div class="terminal__log font-mono" id="terminal-log" role="log" aria-live="polite" aria-label="祝福终端输出"></div>
+
+          <form class="terminal__prompt" id="terminal-form">
+            <label for="terminal-input" class="terminal__prompt-label font-mono">
+              <span class="prompt-user">2027</span><span class="prompt-sep"> ›</span>
+            </label>
+            <input
+              type="text"
+              id="terminal-input"
+              class="terminal__input font-mono"
+              placeholder="输入命令试试（如 firework、party、joke、help）"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit" class="term-run font-mono">Enter</button>
+          </form>
+        </article>
+
+        <!-- Release Notes & Card CTA -->
+        <article class="glass-card changelog-card">
+          <div class="widget-card__head">
+            <div>
+              <span class="widget-chip font-mono">CHANGELOG.md</span>
+              <h2 class="widget-card__title">v2027.0.0 快乐更新日志</h2>
+            </div>
+            <span class="status-tag font-mono">STABLE</span>
+          </div>
+
+          <ul class="changelog-list">
+            <li class="changelog-item">
+              <span class="cl-badge cl-badge--feat font-mono">FEAT</span>
+              <div>
+                <strong>全天候好心情调度器</strong>
+                <p>自动把清晨的阳光、热气腾腾的饭菜和朋友的笑声排进高优先级队列。</p>
+              </div>
+            </li>
+            <li class="changelog-item">
+              <span class="cl-badge cl-badge--fix font-mono">FIX</span>
+              <div>
+                <strong>大幅降低焦虑与内耗占用</strong>
+                <p>遇到难题先深呼吸，支持无限次「喝杯水再重新出发」热修复。</p>
+              </div>
+            </li>
+            <li class="changelog-item">
+              <span class="cl-badge cl-badge--perf font-mono">PERF</span>
+              <div>
+                <strong>幸福感渲染性能提升 202.7%</strong>
+                <p>小确幸帧率拉满 60fps，烦恼内存已开启激进垃圾回收策略。</p>
+              </div>
+            </li>
+            <li class="changelog-item">
+              <span class="cl-badge cl-badge--lts font-mono">LTS</span>
+              <div>
+                <strong>全年 365 天暖心支持</strong>
+                <p>丁未羊年喜气加倍，兼容与家人、恋人、挚友的无限并发聚会。</p>
+              </div>
+            </li>
+          </ul>
+
+          <div class="changelog-cta">
+            <div>
+              <strong>想把这份快乐发给重要的人？</strong>
+              <p>一键定制并下载高清 2027 新年祝福贺卡海报（纯本地生成）。</p>
+            </div>
+            <button type="button" class="btn btn--primary btn--sm" id="btn-open-card-secondary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>生成专属贺卡</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer container">
+    <div class="footer__inner glass-card">
+      <div class="footer__left">
+        <p class="footer__title">祝你 2027 岁岁欢愉，万事胜意。</p>
+        <p class="footer__sub font-mono">
+          Built with Joy &amp; Vanilla Web Tech · 彩蛋提示：<span class="kbd">↑↑↓↓←→←→BA</span>
+        </p>
+      </div>
+      <div class="footer__right">
+        <button type="button" class="pill-btn" id="motion-toggle" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9 9h.01M15 9h.01M8 14s1.5 2 4 2 4-2 4-2" />
+          </svg>
+          <span id="motion-label">动态特效：开</span>
+        </button>
+        <a href="#hero" class="pill-btn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15" />
+          </svg>
+          <span>回到顶部</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- GREETING CARD MODAL -->
+  <div class="modal" id="card-modal" role="dialog" aria-modal="true" aria-labelledby="card-modal-title" hidden>
+    <div class="modal__backdrop" data-close-modal="true"></div>
+    <div class="modal__panel glass-card">
+      <div class="modal__head">
+        <div>
+          <span class="widget-chip font-mono">poster-studio.canvas</span>
+          <h2 id="card-modal-title" class="modal__title">定制你的 2027 贺卡海报</h2>
+        </div>
+        <button type="button" class="icon-close" id="close-card-modal" aria-label="关闭贺卡弹窗">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal__body">
+        <div class="poster-preview-wrap">
+          <canvas id="poster-canvas" width="1080" height="1440" aria-label="2027 新年祝福贺卡预览"></canvas>
+        </div>
+
+        <div class="poster-controls">
+          <div class="field">
+            <label for="card-to">送给谁</label>
+            <input type="text" id="card-to" class="field__input" maxlength="16" value="亲爱的你" />
+          </div>
+
+          <div class="field">
+            <label for="card-msg">新年祝福</label>
+            <textarea id="card-msg" class="field__input field__textarea" maxlength="80" rows="3">愿 2027 的每一天都像烟花一样绚烂，身体健康、烦恼清零，所有美好都如约而至！</textarea>
+            <button type="button" class="text-btn field__helper" id="btn-cycle-msg">换一句温暖祝福</button>
+          </div>
+
+          <div class="field">
+            <label for="card-from">署名</label>
+            <input type="text" id="card-from" class="field__input" maxlength="16" value="一个想你开心的人" />
+          </div>
+
+          <div class="field">
+            <span class="field__label">海报配色</span>
+            <div class="style-picks" role="group" aria-label="选择贺卡配色">
+              <button type="button" class="style-pick is-active" data-poster-style="twilight">鎏金星夜</button>
+              <button type="button" class="style-pick" data-poster-style="coral">珊瑚暖阳</button>
+              <button type="button" class="style-pick" data-poster-style="aurora">极光派对</button>
+            </div>
+          </div>
+
+          <div class="poster-actions">
+            <button type="button" class="btn btn--primary" id="btn-download-poster">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>下载高清贺卡 PNG</span>
+            </button>
+            <button type="button" class="btn btn--secondary" id="btn-copy-card-text">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>复制文字祝福</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="audio.js"></script>
+  <script src="canvas-fx.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
